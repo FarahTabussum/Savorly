@@ -18,6 +18,7 @@ from django.contrib import admin
 from django.urls import path
 
 from home import views as home_views
+from vege import api_views as recipe_api_views
 from vege import views as recipe_views
 
 # for image
@@ -48,6 +49,8 @@ urlpatterns = [
     path("notifications/mark-read/<int:pk>/", recipe_views.mark_notification_read, name="mark_notification_read"),
     path("notifications/delete/<int:pk>/", recipe_views.delete_notification, name="delete_notification"),
     path("api/notifications/unread-count/", recipe_views.unread_notification_count, name="unread_notification_count"),
+    path("api/themealdb/recipes/", recipe_api_views.themealdb_recipes, name="themealdb_recipes"),
+    path("api/themealdb/recipes/<str:meal_id>/", recipe_api_views.themealdb_recipe, name="themealdb_recipe"),
 ]
 
 if settings.DEBUG:
