@@ -28,12 +28,3 @@ services:
         value: "true"
       - key: CSRF_COOKIE_SECURE
         value: "true"
-      # Optional email settings; Render will prompt because sync is false.
-      - key: EMAIL_HOST_USER
-        sync: false
-      - key: EMAIL_HOST_PASSWORD
-        sync: false
-      - key: DEFAULT_FROM_EMAIL
-        sync: false
-      - key: PUBLIC_SITE_URL
-        sync: false
