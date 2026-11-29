@@ -1,5 +1,7 @@
 # Savorly
 
+**Live Link :** [Click here](https://savorly-95gm.onrender.com)
+
 Savorly is a responsive Django recipe-sharing web application built around a community of home cooks and approved chefs. It includes account registration, role-aware authentication, admin-managed chef approval, email notifications, and chef-only recipe management.
 
 The project uses Django's built-in authentication and admin systems, SQLite for local data, server-rendered templates, Bootstrap 5, custom CSS, and a small amount of vanilla JavaScript.
