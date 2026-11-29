@@ -1,0 +1,38 @@
+# Render Blueprint: native Python, no Dockerfile.
+# Create a Render Blueprint from this repository and commit/push this file.
+services:
+  - type: web
+    name: savorly
+    runtime: python
+    branch: main
+    rootDir: .
+    buildCommand: >-
+      python -m pip install --upgrade pip &&
+      python -m pip install -r requirements.txt &&
+      python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate && gunicorn Savorly.wsgi:application
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.6"
+      - key: DJANGO_SETTINGS_MODULE
+        value: Savorly.settings
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: SECURE_SSL_REDIRECT
+        value: "true"
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: CSRF_COOKIE_SECURE
+        value: "true"
+      # Optional email settings; Render will prompt because sync is false.
+      - key: EMAIL_HOST_USER
+        sync: false
+      - key: EMAIL_HOST_PASSWORD
+        sync: false
+      - key: DEFAULT_FROM_EMAIL
+        sync: false
+      - key: PUBLIC_SITE_URL
+        sync: false
