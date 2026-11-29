@@ -82,7 +82,22 @@
         <thead>
           <tr>
             <th scope="col">#</th>
-            <th scope="col">Recipe Name</th>
+            <th scope="col" class="chefs-table__title-heading">
+              Recipe Name
+              <button
+                type="button"
+                id="recipe-search-open"
+                class="chefs-table-search-icon"
+                aria-label="Open recipe title search"
+                aria-haspopup="dialog"
+                aria-controls="recipe-search-dialog"
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <path d="m21 21-4.3-4.3"></path>
+                </svg>
+              </button>
+            </th>
             <th scope="col">Recipe Description</th>
             <th scope="col">Recipe Image</th>
             {% if can_manage %}
@@ -92,7 +107,7 @@
         </thead>
         <tbody id="chefs-table-body">
           {% for recipe in recipes %}
-            <tr data-description="{{ recipe.recipe_description }}">
+            <tr data-description="{{ recipe.recipe_description }}" data-recipe-name="{{ recipe.name }}">
               <td class="chefs-table__number">
                 <span>{{ forloop.counter|stringformat:"02d" }}</span>
               </td>
@@ -180,6 +195,45 @@
               </td>
             </tr>
           {% endfor %}
+
+          {% for recipe in mealdb_recipes %}
+            <tr data-description="{{ recipe.recipe_description }}" data-recipe-name="{{ recipe.name }}">
+              <td class="chefs-table__number">
+                <span>{{ forloop.counter|stringformat:"02d" }}</span>
+              </td>
+              <td class="chefs-table__name">
+                <strong>{{ recipe.name }}</strong>
+                <span class="chefs-table__name-label">TheMealDB · {{ recipe.source_id }}</span>
+                <span class="chefs-table__view-link">Read only</span>
+              </td>
+              <td class="chefs-table__description">
+                <p>{{ recipe.recipe_description|truncatewords:30 }}</p>
+              </td>
+              <td class="chefs-table__image">
+                {% if recipe.image_url %}
+                  <div class="chefs-table__image-frame">
+                    <img
+                      src="{{ recipe.image_url }}"
+                      alt="{{ recipe.name }}"
+                      width="100"
+                      height="76"
+                      loading="lazy"
+                    />
+                  </div>
+                {% else %}
+                  <div class="chefs-table__no-image">
+                    <span>No image</span>
+                  </div>
+                {% endif %}
+              </td>
+              {% if can_manage %}
+                <td class="chefs-table__actions-cell">
+                  <span class="chefs-table__view-only">View only</span>
+                </td>
+              {% endif %}
+            </tr>
+          {% endfor %}
+
           <tr class="chefs-table__no-results-row" hidden>
             <td colspan="{% if can_manage %}5{% else %}4{% endif %}" class="chefs-table__empty">
               <div>
@@ -193,5 +247,25 @@
       </table>
     </div>
   </section>
+
+  <dialog id="recipe-search-dialog" class="recipe-search-dialog" aria-labelledby="recipe-search-dialog-title">
+    <form method="dialog" class="recipe-search-dialog__header">
+      <h2 id="recipe-search-dialog-title">Search recipes</h2>
+      <button type="submit" class="recipe-search-dialog__close" aria-label="Close recipe search">&times;</button>
+    </form>
+    <label class="recipe-search-dialog__label" for="modal-recipe-title-search">Recipe title</label>
+    <div class="recipe-search-dialog__controls">
+      <input
+        type="search"
+        id="modal-recipe-title-search"
+        name="modal_recipe_title"
+        placeholder="Type part of a recipe name..."
+        autocomplete="off"
+      />
+      <button type="button" id="modal-recipe-search-button">Search</button>
+    </div>
+    <p id="modal-recipe-search-count" class="recipe-search-dialog__count" aria-live="polite"></p>
+    <div id="modal-recipe-search-results" class="recipe-search-dialog__results"></div>
+  </dialog>
 </main>
 {% endblock %}

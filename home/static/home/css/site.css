@@ -1366,6 +1366,14 @@ a {
 }
 
 /* Chef's Table page */
+.chefs-table-caption {
+  display: flex;
+  padding: 14px 18px;
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
+}
+
 .chefs-table-page {
   min-height: 100vh;
   overflow-x: hidden;
@@ -1537,6 +1545,7 @@ a {
   font-size: 12px;
   font-weight: 700;
   text-decoration: none;
+  justify-content: flex-start;
   transition:
     transform 180ms ease,
     box-shadow 180ms ease,
@@ -1755,6 +1764,126 @@ a {
 
 .chefs-table__name {
   min-width: 220px;
+}
+
+.chefs-table__title-heading {
+  text-align: left;
+}
+
+.chefs-table-search-icon {
+  display: inline-flex;
+  width: 28px;
+  height: 28px;
+  margin-left: 6px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  align-items: center;
+  justify-content: flex-start;
+  color: var(--sage-dark);
+  background: var(--paper);
+  cursor: pointer;
+  vertical-align: middle;
+}
+
+.chefs-table-search-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.recipe-search-dialog {
+  width: min(92vw, 560px);
+  max-height: min(80vh, 720px);
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: var(--shadow);
+}
+
+.recipe-search-dialog::backdrop {
+  background: rgba(23, 38, 29, 0.45);
+}
+
+.recipe-search-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.recipe-search-dialog__header h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+}
+
+.recipe-search-dialog__close {
+  border: 0;
+  font-size: 24px;
+  line-height: 1;
+  background: transparent;
+  cursor: pointer;
+}
+
+.recipe-search-dialog__label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.recipe-search-dialog__controls {
+  display: flex;
+  gap: 10px;
+}
+
+.recipe-search-dialog__controls input {
+  min-width: 0;
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.recipe-search-dialog__controls button {
+  padding: 10px 14px;
+  border: 1px solid var(--sage-dark);
+  border-radius: 10px;
+  color: #fff;
+  background: var(--sage-dark);
+  cursor: pointer;
+}
+
+.recipe-search-dialog__count {
+  margin: 12px 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.recipe-search-dialog__results {
+  display: grid;
+  max-height: 360px;
+  gap: 8px;
+  overflow: auto;
+}
+
+.recipe-search-dialog__result {
+  display: grid;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  text-align: left;
+  background: var(--paper);
+  cursor: pointer;
+}
+
+.recipe-search-dialog__result span {
+  color: var(--ink-soft);
+  font-size: 12px;
 }
 
 .chefs-table__name-label {

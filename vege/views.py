@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import RecipeForm
 from .models import Comment, Like, Notification, recipe
+from .themealdb import TheMealDBError, fetch_all_meals
 
 
 def _is_chef(user):
@@ -88,14 +89,23 @@ def recipes(request):
 @login_required(login_url="login")
 def chefs_table(request):
     """Community recipe table. Chefs can manage their own dishes; everyone
-    else can browse them read-only."""
+    else can browse them read-only. TheMealDB recipes are read-only."""
     queryset = recipe.objects.all().order_by("-id")
+    mealdb_recipes = []
+    mealdb_error = None
+    try:
+        mealdb_recipes = fetch_all_meals()
+    except TheMealDBError as exc:
+        mealdb_error = str(exc)
+
     return render(
         request,
         "chefs_table.html",
         {
             "recipes": queryset,
             "can_manage": _is_chef(request.user),
+            "mealdb_recipes": mealdb_recipes,
+            "mealdb_error": mealdb_error,
         },
     )
 

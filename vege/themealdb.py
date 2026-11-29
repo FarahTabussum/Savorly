@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+from functools import lru_cache
 from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
@@ -126,6 +127,7 @@ def fetch_meals(query: str = "") -> list[dict[str, Any]]:
     return [normalize_meal(meal) for meal in meals if isinstance(meal, dict)]
 
 
+@lru_cache(maxsize=1)
 def fetch_all_meals() -> list[dict[str, Any]]:
     """Fetch TheMealDB meals across blank search and first-letter searches."""
     meals_by_id: dict[str, dict[str, Any]] = {}

@@ -38,12 +38,87 @@ document.addEventListener("DOMContentLoaded", function() {
     var noResultsRow = tbody ? tbody.querySelector(".chefs-table__no-results-row") : null;
     var emptyRow = tbody ? tbody.querySelector(".chefs-table__empty-row") : null;
 
-    searchInput.addEventListener("input", function() {
-      // Split on commas/whitespace, lowercase, drop empties
+    var titleSearchInput = document.getElementById("recipe-title-search");
+    var titleSearchButton = document.getElementById("recipe-title-search-button");
+
+    var recipeSearchOpen = document.getElementById("recipe-search-open");
+    var recipeSearchDialog = document.getElementById("recipe-search-dialog");
+    var modalRecipeTitleSearch = document.getElementById("modal-recipe-title-search");
+    var modalRecipeSearchButton = document.getElementById("modal-recipe-search-button");
+    var modalRecipeSearchCount = document.getElementById("modal-recipe-search-count");
+    var modalRecipeSearchResults = document.getElementById("modal-recipe-search-results");
+
+    function recipeTitle(row) {
+      return row.dataset.recipeName || "";
+    }
+
+    function renderRecipeSearchResults() {
+      if (!modalRecipeTitleSearch || !modalRecipeSearchResults) return;
+
+      var query = modalRecipeTitleSearch.value.toLowerCase().trim();
+      var matches = recipeRows.filter(function(row) {
+        return recipeTitle(row).toLowerCase().indexOf(query) !== -1;
+      });
+
+      if (modalRecipeSearchCount) {
+        modalRecipeSearchCount.textContent = query.length === 0
+          ? ""
+          : matches.length + (matches.length === 1 ? " recipe found." : " recipes found.");
+      }
+
+      modalRecipeSearchResults.replaceChildren();
+      matches.forEach(function(row) {
+        var result = document.createElement("button");
+        result.type = "button";
+        result.className = "recipe-search-dialog__result";
+        result.textContent = recipeTitle(row);
+
+        var description = document.createElement("span");
+        description.textContent = (row.dataset.description || "").trim().slice(0, 140);
+        result.appendChild(description);
+
+        result.addEventListener("click", function() {
+          if (recipeSearchDialog) recipeSearchDialog.close();
+          row.scrollIntoView({ block: "center" });
+        });
+
+        modalRecipeSearchResults.appendChild(result);
+      });
+    }
+
+    if (recipeSearchOpen && recipeSearchDialog) {
+      recipeSearchOpen.addEventListener("click", function() {
+        recipeSearchDialog.showModal();
+        if (modalRecipeTitleSearch) modalRecipeTitleSearch.focus();
+        renderRecipeSearchResults();
+      });
+    }
+
+    if (modalRecipeSearchButton) {
+      modalRecipeSearchButton.addEventListener("click", renderRecipeSearchResults);
+    }
+
+    if (modalRecipeTitleSearch) {
+      modalRecipeTitleSearch.addEventListener("input", renderRecipeSearchResults);
+      modalRecipeTitleSearch.addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          renderRecipeSearchResults();
+        }
+      });
+    }
+
+    function applyFilters() {
+      // Split ingredients on commas/whitespace, lowercase, drop empties
       var ingredients = searchInput.value
         .toLowerCase()
         .split(/[\s,]+/)
         .filter(function(word) { return word.length > 0; });
+
+      // Recipe-title search uses a partial, case-insensitive match.
+      var titleQuery = titleSearchInput
+        ? titleSearchInput.value.toLowerCase().trim()
+        : "";
 
       // Singularize: "prawns" -> "prawn", "tomatoes" -> "tomato"
       function singular(word) {
@@ -54,6 +129,9 @@ document.addEventListener("DOMContentLoaded", function() {
 
       var visible = 0;
       recipeRows.forEach(function(row) {
+        var title = (row.dataset.recipeName || "").toLowerCase();
+        var titleMatches = titleQuery.length === 0 || title.indexOf(titleQuery) !== -1;
+
         var words = (row.dataset.description || "")
           .toLowerCase()
           .split(/[^a-z0-9]+/)
@@ -63,15 +141,18 @@ document.addEventListener("DOMContentLoaded", function() {
         ingredients.forEach(function(ing) {
           if (words.indexOf(singular(ing)) !== -1) matches++;
         });
-        var show = ingredients.length === 0 || matches >= 2;
+
+        var ingredientMatches = ingredients.length === 0 || matches >= 2;
+        var show = titleMatches && ingredientMatches;
         row.style.display = show ? "" : "none";
         if (show) visible++;
       });
 
-      if (noResultsRow) noResultsRow.hidden = !(ingredients.length > 0 && visible === 0);
+      var hasFilters = ingredients.length > 0 || titleQuery.length > 0;
+      if (noResultsRow) noResultsRow.hidden = !(hasFilters && visible === 0);
       if (emptyRow) {
         emptyRow.style.display =
-          ingredients.length === 0 && recipeRows.length === 0 ? "" : "none";
+          !hasFilters && recipeRows.length === 0 ? "" : "none";
       }
 
       if (searchCount) {
@@ -84,7 +165,22 @@ document.addEventListener("DOMContentLoaded", function() {
             visible + " of " + recipeRows.length + " recipes match your ingredients.";
         }
       }
-    });
+    }
+
+    searchInput.addEventListener("input", applyFilters);
+
+    if (titleSearchButton) {
+      titleSearchButton.addEventListener("click", applyFilters);
+    }
+
+    if (titleSearchInput) {
+      titleSearchInput.addEventListener("keydown", function(event) {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          applyFilters();
+        }
+      });
+    }
   }
 
   // Notification badge
