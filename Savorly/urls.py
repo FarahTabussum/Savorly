@@ -54,7 +54,8 @@ urlpatterns = [
     path("api/themealdb/recipes/<str:meal_id>/", recipe_api_views.themealdb_recipe, name="themealdb_recipe"),
 ]
 
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# Serve uploaded recipe images in production too. Persistent storage is still
+# recommended for production; see render.yaml / hosting docs for media persistence.
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
 urlpatterns += staticfiles_urlpatterns()
