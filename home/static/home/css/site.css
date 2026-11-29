@@ -761,6 +761,7 @@ a {
 
 .auth-page {
   min-height: calc(100vh - 74px);
+  padding: clamp(24px, 4vw, 64px);
 }
 
 .auth-layout {
