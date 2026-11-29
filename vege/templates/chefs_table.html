@@ -23,9 +23,9 @@
 
     <div class="chefs-table-hero__actions">
       <div class="chefs-table-total">
-        <strong>{{ recipes|length }}</strong>
+        <strong>{{ recipe_count }}</strong>
         <span>
-          {% if recipes|length == 1 %}recipe{% else %}recipes{% endif %}
+          {% if recipe_count == 1 %}recipe{% else %}recipes{% endif %}
           on the table
         </span>
       </div>
@@ -202,9 +202,16 @@
                 <span>{{ forloop.counter|stringformat:"02d" }}</span>
               </td>
               <td class="chefs-table__name">
-                <strong>{{ recipe.name }}</strong>
-                <span class="chefs-table__name-label">TheMealDB · {{ recipe.source_id }}</span>
-                <span class="chefs-table__view-link">Read only</span>
+                <a
+                  class="recipe-name-link"
+                  href="{% url 'mealdb_recipe_details' recipe.source_id %}"
+                >
+                  <span class="chefs-table__name-label">TheMealDB · {{ recipe.source_id }}</span>
+                  <strong>{{ recipe.name }}</strong>
+                  <span class="chefs-table__view-link">
+                    View recipe <span aria-hidden="true">→</span>
+                  </span>
+                </a>
               </td>
               <td class="chefs-table__description">
                 <p>{{ recipe.recipe_description|truncatewords:30 }}</p>

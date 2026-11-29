@@ -1,11 +1,11 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .forms import RecipeForm
 from .models import Comment, Like, Notification, recipe
-from .themealdb import TheMealDBError, fetch_all_meals
+from .themealdb import TheMealDBError, fetch_all_meals, fetch_meal
 
 
 def _is_chef(user):
@@ -106,8 +106,28 @@ def chefs_table(request):
             "can_manage": _is_chef(request.user),
             "mealdb_recipes": mealdb_recipes,
             "mealdb_error": mealdb_error,
+            "recipe_count": queryset.count() + len(mealdb_recipes),
         },
     )
+
+
+@login_required(login_url="login")
+def mealdb_recipe_details(request, meal_id):
+    """Display one read-only TheMealDB recipe like a Savorly recipe page."""
+    try:
+        meal = fetch_meal(meal_id)
+    except TheMealDBError as exc:
+        return render(
+            request,
+            "mealdb_recipe_details.html",
+            {"recipe": None, "mealdb_error": str(exc)},
+            status=502,
+        )
+
+    if meal is None:
+        raise Http404("TheMealDB recipe not found")
+
+    return render(request, "mealdb_recipe_details.html", {"recipe": meal})
 
 
 @login_required(login_url="login")

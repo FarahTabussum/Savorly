@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ recipe.name }} — Savorly{% endblock %}
+{% block body_class %}recipe-page recipe-details-page{% endblock %}
+
+{% block start %}
+<main class="recipe-details-shell">
+  <a class="recipe-details-back" href="{% url 'chefs_table' %}">
+    <span aria-hidden="true">←</span> Back to Chef's Table
+  </a>
+
+  {% if mealdb_error %}
+    <article class="recipe-details-card">
+      <h1>TheMealDB recipe unavailable</h1>
+      <p class="recipe-details-description__text">{{ mealdb_error }}</p>
+    </article>
+  {% else %}
+    <article class="recipe-details-card">
+      <header class="recipe-details-header">
+        <p class="eyebrow mb-2">TheMealDB · read-only recipe</p>
+        <h1>{{ recipe.name }}</h1>
+        <p class="recipe-details-author">
+          <span class="recipe-details-author__label">Source</span>
+          <span>{{ recipe.source }} · {{ recipe.source_id }}</span>
+        </p>
+      </header>
+
+      <div class="recipe-details-media">
+        {% if recipe.image_url %}
+          <img src="{{ recipe.image_url }}" alt="{{ recipe.name }}" />
+        {% else %}
+          <div class="recipe-details-placeholder" role="img" aria-label="No image provided">
+            <span aria-hidden="true">No image</span>
+          </div>
+        {% endif %}
+      </div>
+
+      <section class="recipe-details-description" aria-labelledby="recipe-description-heading">
+        <h2 id="recipe-description-heading">Recipe details</h2>
+        <div class="recipe-details-description__text">
+          {% if recipe.category %}<p><strong>Category:</strong> {{ recipe.category }}</p>{% endif %}
+          {% if recipe.area %}<p><strong>Area:</strong> {{ recipe.area }}</p>{% endif %}
+          {% if recipe.country %}<p><strong>Country:</strong> {{ recipe.country }}</p>{% endif %}
+        </div>
+      </section>
+
+      {% if recipe.ingredients %}
+        <section class="recipe-details-description" aria-labelledby="recipe-ingredients-heading">
+          <h2 id="recipe-ingredients-heading">Ingredients</h2>
+          <ul>
+            {% for ingredient in recipe.ingredients %}
+              <li>{{ ingredient.measure }} {{ ingredient.name }}</li>
+            {% endfor %}
+          </ul>
+        </section>
+      {% endif %}
+
+      {% if recipe.instructions %}
+        <section class="recipe-details-description" aria-labelledby="recipe-instructions-heading">
+          <h2 id="recipe-instructions-heading">Instructions</h2>
+          <div class="recipe-details-description__text">
+            {{ recipe.instructions|linebreaksbr }}
+          </div>
+        </section>
+      {% endif %}
+
+      {% if recipe.youtube_url %}
+        <p><a href="{{ recipe.youtube_url }}" target="_blank" rel="noopener">Watch on YouTube</a></p>
+      {% endif %}
+      {% if recipe.source_url %}
+        <p><a href="{{ recipe.source_url }}" target="_blank" rel="noopener">Original source</a></p>
+      {% endif %}
+    </article>
+  {% endif %}
+</main>
+{% endblock %}
