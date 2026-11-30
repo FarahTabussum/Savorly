@@ -42,10 +42,7 @@ The project uses Django's built-in authentication and admin systems, SQLite for 
 - Public login explains when an application is pending, removed, inactive, or not yet approved.
 - Admin approval activates the chef account and records the approving administrator and approval time.
 - Approval email includes the chef's username and a role-specific sign-in link.
-<<<<<<< Updated upstream
-=======
 - Chef applications do not send an email at submission time; the notification is sent after an administrator approves the application.
->>>>>>> Stashed changes
 - Administrators can resend approval emails to approved chefs.
 - Administrators can remove chef access, deactivate the account, and record the removal time and reviewer.
 - Removed chefs can reapply with the same username; registration updates their email and password and returns the profile to pending status.
@@ -94,17 +91,14 @@ All recipe tools currently require an **approved chef** account.
 - Return helpful Django messages after recipe creation, updates, and deletion.
 - Legacy route aliases are retained for Chef's Table and recipe update URLs.
 - Legacy POST field names (`name` and `description`) are accepted alongside the current `recipe_name` and `recipe_description` fields.
-- **My Saved Recipes** (bookmarks): any signed-in user — chef **or** regular user — can save/unsave recipes privately; see **Saved recipes (bookmarks)** below, `/saved/`, `POST /recipes/<id>/save/`, `POST /recipes/<id>/unsave/`, and the `vege.Bookmark` model.
 
 #### Saved recipes (bookmarks)
 
-- Any signed-in user — approved chef **or** regular user — can save recipes for later and unsave them.
-- Saving is **private and silent**: it does not notify the chef, does not affect like/comment counts, and is not shown to others.
-- Save/unsave buttons appear on each recipe's details page; a **Saved** link in the navbar opens **My Saved Recipes** (`/saved/`), newest-saved first, with a remove control and an empty state.
-- **My Saved Recipes** (`/saved/`, `vege/templates/saved_recipes.html`, `saved-recipes-page`) is a responsive **table with one row per saved recipe and three columns**: image · description (name, meta, preview) · narrow **Remove** column (`saved-table` / `saved-table-wrap`; `.saved-col--media` / `.saved-col--desc` / `.saved-col--remove`; `.saved-cell-*`; mobile card layout under `@media (max-width: 768px)` / `(max-width: 420px)`; `No image` fallback). Styles live in `home/static/home/css/site.css` under `/* SAVED RECIPES PAGE */`, using the app palette (`--cream`, `--paper`, `--ink`, `--ink-soft`, `--sage*`, `--line`, sage/rust accents) and honoring `prefers-reduced-motion`. `base.html` cache-busts with `?v=saved-recipes-table`.
-- Saving is idempotent (one bookmark per user per recipe); removing a recipe or a user removes their bookmarks. Only the owner can remove their own bookmark.
-- POST `/recipes/<id>/save/` and POST `/recipes/<id>/unsave/` (CSRF-protected, login required; safe internal `next` redirect back, defaulting to the recipe page; `/saved/` passes `next=/saved/`).
-- Backed by the `vege.Bookmark` model (`recipe`, `user`, `created_at`; `unique_together = ("recipe", "user")`; `related_name="saved_recipes"` on `User`, `related_name="bookmarks"` on `recipe`); migration `vege/migrations/0008_bookmark.py`.
+- Any signed-in user — approved chef **or** regular user — can save and unsave recipes.
+- Saving is **private and silent**: no notifications, no effect on like/comment counts, not shown to others; idempotent (one bookmark per user per recipe); removing a recipe or user removes its bookmarks; only the owner can remove.
+- Save/unsave on a recipe's details page; a **Saved** navbar link opens **My Saved Recipes** (`/saved/`, `saved_recipes.html`): newest-first responsive 3-column table (image · description · remove), empty state.
+- Endpoints: `POST /recipes/<id>/save/`, `POST /recipes/<id>/unsave/` (CSRF-protected, login required, safe internal `next`, `/saved/` returns to `/saved/`); `GET /saved/`.
+- Backed by `vege.Bookmark` (`recipe`, `user`, `created_at`; `unique_together`; `related_name="saved_recipes"`/`"bookmarks"`); migration `vege/migrations/0008_bookmark.py`.
 
 ### Email notifications
 
@@ -127,8 +121,6 @@ Chef approval emails are sent through Django's email framework.
 - Other HTTP methods are rejected.
 - This is an application-liveness check only; it does not verify database connectivity, migration state, media storage, static files, or SMTP.
 
-<<<<<<< Updated upstream
-=======
 ### UI behavior and states
 
 - The application uses full-page HTML form submissions; there is no SPA, client-side router, REST client, or asynchronous recipe state.
@@ -142,7 +134,6 @@ Chef approval emails are sent through Django's email framework.
 - Keyboard focus styles, `aria-current`, `aria-live`, `aria-invalid`, fieldset/legend login controls, semantic tables, and reduced-motion preferences are supported.
 - There is currently no skip-to-content link, and recipe form field errors are not fully connected to `aria-describedby`.
 
->>>>>>> Stashed changes
 ## Technology
 
 | Component      | Technology                                                |
@@ -157,8 +148,6 @@ Chef approval emails are sent through Django's email framework.
 | Fonts          | Google Fonts: DM Sans and DM Serif Display                |
 | Images         | Django `ImageField` with Pillow 12.3.0 (verified locally) |
 | Email          | Django SMTP/console email backends                        |
-
-> The repository does not currently include a `requirements.txt` or `pyproject.toml`. Install the versions listed above, or compatible versions supported by your environment.
 
 ## Quick start
 
