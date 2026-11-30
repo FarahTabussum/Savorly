@@ -36,6 +36,9 @@ urlpatterns = [
     path("recipes/", recipe_views.recipes, name="recipes"),
     path("recipes/themealdb/<str:meal_id>/", recipe_views.mealdb_recipe_details, name="mealdb_recipe_details"),
     path("recipes/<int:pk>/", recipe_views.recipe_details, name="recipe_details"),
+    path("recipes/<int:pk>/save/", recipe_views.save_recipe, name="save_recipe"),
+    path("recipes/<int:pk>/unsave/", recipe_views.unsave_recipe, name="unsave_recipe"),
+    path("saved/", recipe_views.saved_recipes, name="saved_recipes"),
     path("chefs-table/", recipe_views.chefs_table, name="chefs_table"),
     # Both names point to the canonical URL so either naming convention works.
     path("chefs-table/", recipe_views.chefs_table, name="chef_table"),

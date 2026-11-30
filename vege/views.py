@@ -2,9 +2,12 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
 
 from .forms import RecipeForm
-from .models import Comment, Like, Notification, recipe
+from .models import Bookmark, Comment, Like, Notification, recipe
 from .themealdb import TheMealDBError, fetch_all_meals, fetch_meal
 
 
@@ -21,6 +24,18 @@ def _redirect_non_chef(request):
 def _get_recipe_for_chef(request, pk):
     recipe_item = get_object_or_404(recipe, pk=pk, posted_by=request.user)
     return recipe_item
+
+
+def _redirect_back(request, fallback_url):
+    """Redirect to a safe internal `next` target, or `fallback_url`."""
+    candidate = request.POST.get("next") or request.GET.get("next") or ""
+    if candidate and url_has_allowed_host_and_scheme(
+        candidate,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        return redirect(candidate)
+    return redirect(fallback_url)
 
 
 def _recipe_post_data(request):
@@ -246,7 +261,48 @@ def recipe_details(request, pk):
             "comment_count": recipe_item.comments.count(),
             "likes_count": likes_count,
             "user_has_liked": user_has_liked,
+            "user_has_saved": recipe_item.bookmarks.filter(
+                user=request.user
+            ).exists(),
         },
+    )
+
+
+@login_required(login_url="login")
+@require_POST
+def save_recipe(request, pk):
+    """Bookmark a recipe for the current user (chef or regular user)."""
+    recipe_item = get_object_or_404(recipe, pk=pk)
+    Bookmark.objects.get_or_create(recipe=recipe_item, user=request.user)
+    messages.success(request, "Recipe saved to your list.")
+    return _redirect_back(
+        request, reverse("recipe_details", kwargs={"pk": recipe_item.pk})
+    )
+
+
+@login_required(login_url="login")
+@require_POST
+def unsave_recipe(request, pk):
+    """Remove a recipe from the current user's saved list."""
+    recipe_item = get_object_or_404(recipe, pk=pk)
+    Bookmark.objects.filter(recipe=recipe_item, user=request.user).delete()
+    messages.success(request, "Recipe removed from your saved list.")
+    return _redirect_back(
+        request, reverse("recipe_details", kwargs={"pk": recipe_item.pk})
+    )
+
+
+@login_required(login_url="login")
+def saved_recipes(request):
+    """The current user's saved recipes, newest saved first."""
+    saved = (
+        request.user.saved_recipes.select_related("recipe", "recipe__posted_by")
+        .order_by("-created_at")
+    )
+    return render(
+        request,
+        "saved_recipes.html",
+        {"saved_recipes": saved},
     )
 
 

@@ -57,6 +57,26 @@
         </button>
       </div>
 
+      <div class="recipe-save">
+        {% if user_has_saved %}
+        <form method="post" action="{% url 'unsave_recipe' recipe.pk %}" class="save-form">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{% url 'recipe_details' recipe.pk %}" />
+          <button type="submit" class="save-button save-button--active" aria-pressed="true">
+            <span aria-hidden="true">★</span> Saved
+          </button>
+        </form>
+        {% else %}
+        <form method="post" action="{% url 'save_recipe' recipe.pk %}" class="save-form">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{% url 'recipe_details' recipe.pk %}" />
+          <button type="submit" class="save-button" aria-pressed="false">
+            <span aria-hidden="true">☆</span> Save recipe
+          </button>
+        </form>
+        {% endif %}
+      </div>
+
       <div class="recipe-comments">
         <h2>Comments (<span id="comment-count">{{ comment_count }}</span>)</h2>
 

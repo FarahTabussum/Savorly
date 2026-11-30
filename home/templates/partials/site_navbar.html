@@ -34,6 +34,13 @@
 
     <div class="site-navbar__account">
       {% if user.is_authenticated %}
+          <a
+            class="site-navbar__link site-navbar__saved"
+            href="{% url 'saved_recipes' %}"
+            aria-label="My saved recipes"
+            {% if request.resolver_match.url_name == 'saved_recipes' %}aria-current="page"{% endif %}
+            >Saved</a
+          >
           <div class="notification-bell">
             <a href="{% url 'notifications' %}" class="notification-bell__link" aria-label="Notifications">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

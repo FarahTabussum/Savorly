@@ -99,6 +99,15 @@ All recipe tools currently require an **approved chef** account.
 - Legacy route aliases are retained for Chef's Table and recipe update URLs.
 - Legacy POST field names (`name` and `description`) are accepted alongside the current `recipe_name` and `recipe_description` fields.
 
+#### Saved recipes (bookmarks)
+
+- Any signed-in user — approved chef **or** regular user — can save recipes for later and unsave them.
+- Saving is **private and silent**: it does not notify the chef, does not affect like/comment counts, and is not shown to others.
+- Save/unsave buttons appear on each recipe's details page; a **Saved** link in the navbar opens **My Saved Recipes** (`/saved/`), newest-saved first, with a remove control and an empty state.
+- Saving is idempotent (one bookmark per user per recipe); removing a recipe or a user removes their bookmarks. Only the owner can remove their own bookmark.
+- POST `/recipes/<id>/save/` and POST `/recipes/<id>/unsave/` (CSRF-protected, login required; safe internal `next` redirect back, defaulting to the recipe page; `/saved/` passes `next=/saved/`).
+- Backed by the `vege.Bookmark` model (`recipe`, `user`, `created_at`; `unique_together = ("recipe", "user")`; `related_name="saved_recipes"` on `User`, `related_name="bookmarks"` on `recipe`); migration `vege/migrations/0008_bookmark.py`.
+
 ### Email notifications
 
 Chef approval emails are sent through Django's email framework.
@@ -255,6 +264,9 @@ Open <http://localhost:8000/>.
 | `/recipes/`            | GET, POST           | Approved chef | Add a recipe                          |
 | `/chefs-table/`        | GET                 | Approved chef | Browse community recipes              |
 | `/recipes/<id>/`       | GET                 | Approved chef | View recipe details                   |
+| `/recipes/<id>/save/`  | POST                | Signed in     | Save a recipe (bookmark)              |
+| `/recipes/<id>/unsave/`| POST                | Signed in     | Remove a saved recipe                 |
+| `/saved/`              | GET                 | Signed in     | My Saved Recipes                      |
 | `/update_recipe/<id>/` | GET, POST           | Owning chef   | Edit a recipe                         |
 | `/delete_recipe/<id>/` | GET                 | Owning chef   | Delete a recipe                       |
 | `/admin/`              | Standard admin URLs | Staff/admin   | Manage users, chefs, and applications |

@@ -73,6 +73,34 @@ class Comment(models.Model):
         return f"{self.user.username} on {self.recipe.name}: {self.text[:50]}"
 
 
+class Bookmark(models.Model):
+    """A private saved-recipe marker.
+
+    Unlike :class:`Like`, saving is silent and does not notify anyone, and
+    it is not shown publicly. Any signed-in user (chef or regular user)
+    can save recipes for later.
+    """
+
+    recipe = models.ForeignKey(
+        recipe,
+        on_delete=models.CASCADE,
+        related_name="bookmarks",
+    )
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="saved_recipes",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("recipe", "user")
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"{self.user.username} saved {self.recipe.name}"
+
+
 class Notification(models.Model):
     class NotificationType(models.TextChoices):
         LIKE = "like", "Like"
