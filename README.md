@@ -89,21 +89,19 @@ All recipe tools currently require an **approved chef** account.
 - Graceful "No image" placeholders for recipes without an uploaded image.
 - Update only recipes owned by the signed-in chef.
 - Preserve an existing image when editing unless a replacement is submitted, with a clear control for removing it.
-<<<<<<< Updated upstream
-- Hide update and delete actions for other chefs' recipes.
-=======
 - Hide update and delete actions for other chefs' recipes; recipes without an owner are view-only.
->>>>>>> Stashed changes
 - Prevent regular users and other non-chef accounts from accessing recipe management pages.
 - Return helpful Django messages after recipe creation, updates, and deletion.
 - Legacy route aliases are retained for Chef's Table and recipe update URLs.
 - Legacy POST field names (`name` and `description`) are accepted alongside the current `recipe_name` and `recipe_description` fields.
+- **My Saved Recipes** (bookmarks): any signed-in user — chef **or** regular user — can save/unsave recipes privately; see **Saved recipes (bookmarks)** below, `/saved/`, `POST /recipes/<id>/save/`, `POST /recipes/<id>/unsave/`, and the `vege.Bookmark` model.
 
 #### Saved recipes (bookmarks)
 
 - Any signed-in user — approved chef **or** regular user — can save recipes for later and unsave them.
 - Saving is **private and silent**: it does not notify the chef, does not affect like/comment counts, and is not shown to others.
 - Save/unsave buttons appear on each recipe's details page; a **Saved** link in the navbar opens **My Saved Recipes** (`/saved/`), newest-saved first, with a remove control and an empty state.
+- **My Saved Recipes** (`/saved/`, `vege/templates/saved_recipes.html`, `saved-recipes-page`) is a responsive **table with one row per saved recipe and three columns**: image · description (name, meta, preview) · narrow **Remove** column (`saved-table` / `saved-table-wrap`; `.saved-col--media` / `.saved-col--desc` / `.saved-col--remove`; `.saved-cell-*`; mobile card layout under `@media (max-width: 768px)` / `(max-width: 420px)`; `No image` fallback). Styles live in `home/static/home/css/site.css` under `/* SAVED RECIPES PAGE */`, using the app palette (`--cream`, `--paper`, `--ink`, `--ink-soft`, `--sage*`, `--line`, sage/rust accents) and honoring `prefers-reduced-motion`. `base.html` cache-busts with `?v=saved-recipes-table`.
 - Saving is idempotent (one bookmark per user per recipe); removing a recipe or a user removes their bookmarks. Only the owner can remove their own bookmark.
 - POST `/recipes/<id>/save/` and POST `/recipes/<id>/unsave/` (CSRF-protected, login required; safe internal `next` redirect back, defaulting to the recipe page; `/saved/` passes `next=/saved/`).
 - Backed by the `vege.Bookmark` model (`recipe`, `user`, `created_at`; `unique_together = ("recipe", "user")`; `related_name="saved_recipes"` on `User`, `related_name="bookmarks"` on `recipe`); migration `vege/migrations/0008_bookmark.py`.
